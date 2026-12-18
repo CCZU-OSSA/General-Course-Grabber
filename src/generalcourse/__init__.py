@@ -22,10 +22,10 @@ class Course:
 class GeneralCourse:
     def __init__(self):
         self.session = requests.Session()
-        self.username = "2500410216"
-        self.password = "272030Lxy@"
-        self.coursetime = "星期6"
-        self.coursetype = "艺术"
+        self.username = ""  # 账号
+        self.password = ""  # 密码
+        self.coursetime = ""    # 课程时间，如星期二
+        self.coursetype = ""    # 课程类别，如艺术素养类
 
     def login(self):
         infourl = "http://sso.cczu.edu.cn/sso/login?service=http%3a%2f%2fjwxk.cczu.edu.cn%2floginN.aspx"
@@ -91,18 +91,22 @@ class GeneralCourse:
                 classroom=tds[10].get_text(strip=True),
             ))
 
+        # 这里是过滤结果的方法，可根据需要自行调整
         art_courses = [
                 c for c in courses
                 if self.coursetype in c.category
-                and self.coursetime not in "星期二"
-                # and c.remaining != "0"
+                and self.coursetime in c.time
+                and c.remaining != "0"
             ]
 
         content = " "
         while("选课成功" not in content):
+            if not art_courses: 
+                print("无满足此条件的课程")
+                break
             for c in art_courses:
                 print(f"{c.seq_no}, {c.name}, {c.remaining}, {c.teacher}, {c.time}, {c.select_arg}")
-                
+
                 pickurl = "http://jwxk.cczu.edu.cn/web_xsxk/ggxx_xsxk_sql_new.aspx?dm=0003-001&mc=%u901a%u8bc6%u6559%u80b2%u9009%u4fee%u8bfe"
                 form_data = {
                         "ScriptManager1":"UpdatePanel3|GVgxkbk",
